@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Approvals - SLAMS{% endblock %}
+{% block page_title %}Pending Leave Approvals{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Pending Approvals</h5>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                                <th>Applied</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>{{ app.user.full_name }}</td>
+                                <td>{{ app.leave_type.name }}</td>
+                                <td>{{ app.start_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ app.end_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ app.total_days }}</td>
+                                <td><span class="badge bg-{{ 'warning' if app.status == 'Pending' else 'success' if app.status == 'Approved' else 'danger' }}">{{ app.status }}</span></td>
+                                <td>{{ app.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('leave.approve_application', application_id=app.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-check"></i> Review
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                    <p class="text-muted">No pending approvals.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

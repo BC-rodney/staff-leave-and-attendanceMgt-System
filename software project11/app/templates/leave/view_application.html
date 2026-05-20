@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}View Leave Application - SLAMS{% endblock %}
+{% block page_title %}Leave Application Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Application Details</h5>
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="35%">Leave Type:</th>
+                        <td>{{ application.leave_type.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Start Date:</th>
+                        <td>{{ application.start_date.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    <tr>
+                        <th>End Date:</th>
+                        <td>{{ application.end_date.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Total Days:</th>
+                        <td>{{ application.total_days }}</td>
+                    </tr>
+                    <tr>
+                        <th>Reason:</th>
+                        <td>{{ application.reason or 'Not provided' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if application.status == 'Pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                            {% elif application.status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                            {% elif application.status == 'Rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Applied Date:</th>
+                        <td>{{ application.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                </table>
+                <a href="{{ url_for('leave.my_applications') }}" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

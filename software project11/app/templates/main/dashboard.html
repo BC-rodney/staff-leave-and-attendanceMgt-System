@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SLAMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <form method="POST" action="{{ url_for('attendance.check_in') }}">
+                            <button type="submit" class="btn btn-success w-100 py-3">
+                                <i class="fas fa-sign-in-alt fa-2x mb-2"></i><br>Check In
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-3">
+                        <form method="POST" action="{{ url_for('attendance.check_out') }}">
+                            <button type="submit" class="btn btn-warning w-100 py-3">
+                                <i class="fas fa-sign-out-alt fa-2x mb-2"></i><br>Check Out
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('leave.apply') }}" class="btn btn-primary w-100 py-3">
+                            <i class="fas fa-calendar-plus fa-2x mb-2"></i><br>Apply Leave
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('leave.my_applications') }}" class="btn btn-info w-100 py-3">
+                            <i class="fas fa-list fa-2x mb-2"></i><br>My Applications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Status Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-0">Today's Date</p>
+                        <h4>{{ current_date.strftime('%B %d, %Y') }}</h4>
+                    </div>
+                    <div class="text-primary">
+                        <i class="fas fa-calendar fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-0">Check In Status</p>
+                        {% if today_attendance %}
+                            <h4>{{ today_attendance.status }}</h4>
+                            <small class="text-muted">at {{ today_attendance.check_in.strftime('%H:%M') }}</small>
+                        {% else %}
+                            <h4 class="text-warning">Not Checked In</h4>
+                        {% endif %}
+                    </div>
+                    <div class="text-primary">
+                        <i class="fas fa-user-check fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-0">Leave Status</p>
+                        <h4>{{ leave_stats.approved }} Approved</h4>
+                        <small class="text-muted">{{ leave_stats.pending }} pending</small>
+                    </div>
+                    <div class="text-primary">
+                        <i class="fas fa-calendar-check fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leave Balance and Stats -->
+<div class="row">
+    <!-- Leave Balance -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Leave Balance</h5>
+            </div>
+            <div class="card-body">
+                {% if leave_balances %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Allocated</th>
+                                <th>Used</th>
+                                <th>Available</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for balance in leave_balances %}
+                            <tr>
+                                <td>{{ balance.leave_type.name }}</td>
+                                <td>{{ balance.allocated_days + balance.carried_forward_days }}</td>
+                                <td>{{ balance.used_days }}</td>
+                                <td><span class="badge bg-{{ 'success' if balance.available_days > 0 else 'danger' }}">{{ balance.available_days }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No leave balance available.</p>
+                {% endif %}
+                <a href="{{ url_for('leave.my_balance') }}" class="btn btn-sm btn-outline-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Approvals (for Managers) -->
+    {% if current_user.is_manager() and pending_approvals %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Pending Approvals</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Days</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in pending_approvals %}
+                            <tr>
+                                <td>{{ app.user.full_name }}</td>
+                                <td>{{ app.leave_type.name }}</td>
+                                <td>{{ app.total_days }}</td>
+                                <td><a href="{{ url_for('leave.approve_application', application_id=app.id) }}" class="btn btn-sm btn-primary">Review</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Pending Leave Applications -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>My Recent Leave Applications</h5>
+            </div>
+            <div class="card-body">
+                {% if pending_leaves %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in pending_leaves %}
+                            <tr>
+                                <td>{{ leave.leave_type.name }}</td>
+                                <td>{{ leave.start_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ leave.end_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ leave.total_days }}</td>
+                                <td><span class="badge bg-{{ 'warning' if leave.status == 'Pending' else 'success' if leave.status == 'Approved' else 'danger' }}">{{ leave.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{{ url_for('leave.my_applications') }}" class="btn btn-sm btn-outline-info">View All</a>
+                {% else %}
+                <p class="text-muted">No leave applications.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
