@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Reports - SLAMS{% endblock %}
+{% block page_title %}Leave Reports{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Leave Report</h5>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('reports.export_leave_pdf') }}" class="btn btn-sm btn-light"><i class="fas fa-file-pdf me-1"></i>PDF</a>
+                    <a href="{{ url_for('reports.export_leave_excel') }}" class="btn btn-sm btn-light"><i class="fas fa-file-excel me-1"></i>Excel</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-2"><div class="card bg-primary text-white"><div class="card-body text-center"><h3>{{ summary.total }}</h3><p class="mb-0">Total</p></div></div></div>
+                    <div class="col-md-2"><div class="card bg-warning text-white"><div class="card-body text-center"><h3>{{ summary.pending }}</h3><p class="mb-0">Pending</p></div></div></div>
+                    <div class="col-md-2"><div class="card bg-success text-white"><div class="card-body text-center"><h3>{{ summary.approved }}</h3><p class="mb-0">Approved</p></div></div></div>
+                    <div class="col-md-2"><div class="card bg-danger text-white"><div class="card-body text-center"><h3>{{ summary.rejected }}</h3><p class="mb-0">Rejected</p></div></div></div>
+                    <div class="col-md-2"><div class="card bg-info text-white"><div class="card-body text-center"><h3>{{ summary.total_days }}</h3><p class="mb-0">Days Applied</p></div></div></div>
+                    <div class="col-md-2"><div class="card bg-secondary text-white"><div class="card-body text-center"><h3>{{ summary.approved_days }}</h3><p class="mb-0">Days Approved</p></div></div></div>
+                </div>
+                
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Days</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>{{ app.user.full_name }}</td>
+                                <td>{{ app.leave_type.name }}</td>
+                                <td>{{ app.start_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ app.end_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ app.total_days }}</td>
+                                <td><span class="badge bg-{{ 'warning' if app.status=='Pending' else 'success' if app.status=='Approved' else 'danger' }}">{{ app.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No leave applications found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
